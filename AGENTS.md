@@ -48,3 +48,11 @@ Reviewers Prioritize:
 
 - Every Python module measured by `.coveragerc` must retain at least 90% combined line-and-branch coverage. Add meaningful behavioral tests for changes/new modules; do not hide gaps by broadening exclusions or adding coverage pragmas.
 - Run the full suite under coverage and `python -m coverage json && python -m ci.coverage_gate` before submitting Python changes. The CI Django job enforces this per-module minimum, including unexecuted modules.
+
+## Dependency release age
+
+- Do not introduce or upgrade any third-party dependency to a release published less than five days (120 hours) ago. This includes direct and transitive dependencies, lockfile changes, development/test tools, container images and GitHub Actions references. Existing unchanged versions are not retroactively upgraded by this policy.
+- Verify each newly introduced version's publication timestamp using the official package registry or upstream release metadata. Record the version, publication timestamp, evidence URL and age at verification in the dependency PR. If the timestamp cannot be verified, leave that update blocked and explain why; do not infer age from a version number or commit date alone.
+- Regenerating a lockfile does not waive the rule: inspect newly selected transitive versions as well. Keep dependency updates in dedicated PRs and run the full applicable test suites. No automatic merging.
+- Exceptions, including urgent security fixes, require explicit user approval for the specific package/version and reason before introducing the younger or unverifiable release. Explain the known vulnerability versus waiting risk and record the approval in the PR; do not silently weaken the shared Renovate configuration.
+- `renovate.json` delays supported automated updates by at least five days and requires timestamps. It is not a registry-age CI gate for arbitrary manual or regenerated transitive updates; the review obligations above still apply.
